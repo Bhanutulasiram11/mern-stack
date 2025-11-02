@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Run React Component - Runner</title>
+    <!-- Tailwind for quick styling preview -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- React + ReactDOM + Babel (for quick local JSX transpile) -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+      body { background: linear-gradient(135deg,#fff7ed,#fff1f2); }
+    </style>
+  </head>
+  <body>
+    <div id="root" class="min-h-screen p-6"></div>
+
+    <script type="text/babel">
+      const { useState } = React;
+
+      function Icon({ emoji, className }) {
+        return <span className={className} aria-hidden>{emoji}</span>;
+      }
+
+      function App() {
+        const [formData, setFormData] = useState({
+          name: '',
+          address: '',
+          phone: '',
+          products: [],
+          quantity: 1,
+          type: 'Dum'
+        });
+
+        const foodItems = [
+          { id: 1, name: 'Biriyanis', price: 250 },
+          { id: 2, name: 'Thalis', price: 180 },
+          { id: 3, name: 'Mandis', price: 300 }
+        ];
+
+        const productTypes = ['Dum','Fry Piece','Lolipop','Rambo','Wings','Tandoori','Mixed','Arabian'];
+
+        const handleInputChange = (e) => {
+          const { name, value } = e.target;
+          setFormData(prev => ({ ...prev, [name]: value }));
+        };
+
+        const handleProductSelect = (e) => {
+          const options = Array.from(e.target.selectedOptions, o => o.value);
+          setFormData(prev => ({ ...prev, products: options }));
+        };
+
+        const handleSubmit = (e) => {
+          e.preventDefault();
+          if (formData.products.length === 0) {
+            alert('Please select at least one product');
+            return;
+          }
+
+          alert(`🎉 Order Placed Successfully!\n\n📋 Order Summary:\n👤 Name: ${formData.name}\n📍 Address: ${formData.address}\n📞 Phone: ${formData.phone}\n🍽 Items: ${formData.products.join(', ')}\n📦 Quantity: ${formData.quantity}\n🔥 Type: ${formData.type}\n\n💰 Payment: Cash on Delivery\n⏰ Delivery Time: 30-45 minutes`);
+
+          setFormData({ name: '', address: '', phone: '', products: [], quantity: 1, type: 'Dum' });
+        };
+
+        return (
+          <div className="max-w-5xl mx-auto">
+            <header className="flex items-center justify-between mb-6">
+              <div className="flex items-center gap-3">
+                <Icon emoji="🍽️" className="text-3xl" />
+                <div>
+                  <h1 className="text-3xl font-bold">Flavours of Biryani</h1>
+                  <p className="text-sm text-gray-600">Near Vignan University • Authentic Taste</p>
+                </div>
+              </div>
+              <div className="text-sm text-gray-700">+91 98765 43210 • 10 AM - 11 PM</div>
+            </header>
+
+            <section className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+              {foodItems.map(item => (
+                <div key={item.id} className="bg-white p-4 rounded-xl shadow">
+                  <h3 className="font-bold text-lg">{item.name}</h3>
+                  <p className="text-sm text-green-600">₹{item.price}</p>
+                  <button className="mt-3 px-3 py-2 bg-red-500 text-white rounded" onClick={() => alert(item.name + ' added to cart (demo)')}>Add</button>
+                </div>
+              ))}
+            </section>
+
+            <section className="bg-white p-6 rounded-xl shadow">
+              <h2 className="text-2xl font-bold mb-4">Place Your Order</h2>
+              <form onSubmit={handleSubmit} className="space-y-4">
+                <div>
+                  <label className="block text-sm font-semibold">Full Name</label>
+                  <input name="name" value={formData.name} onChange={handleInputChange} className="w-full border p-2 rounded" required />
+                </div>
+                <div>
+                  <label className="block text-sm font-semibold">Delivery Address</label>
+                  <input name="address" value={formData.address} onChange={handleInputChange} className="w-full border p-2 rounded" required />
+                </div>
+                <div>
+                  <label className="block text-sm font-semibold">Phone</label>
+                  <input name="phone" value={formData.phone} onChange={handleInputChange} className="w-full border p-2 rounded" required />
+                </div>
+                <div>
+                  <label className="block text-sm font-semibold">Select Dishes</label>
+                  <select name="products" multiple value={formData.products} onChange={handleProductSelect} className="w-full border p-2 rounded h-28">
+                    <option value="Biriyanis">Biriyanis - ₹250</option>
+                    <option value="Thalis">Thalis - ₹180</option>
+                    <option value="Mandis">Mandis - ₹300</option>
+                  </select>
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-semibold">Quantity</label>
+                    <input type="number" name="quantity" min="1" value={formData.quantity} onChange={handleInputChange} className="w-full border p-2 rounded" />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-semibold">Preparation Style</label>
+                    <select name="type" value={formData.type} onChange={handleInputChange} className="w-full border p-2 rounded">
+                      {productTypes.map(t => <option key={t} value={t}>{t}</option>)}
+                    </select>
+                  </div>
+                </div>
+                <div>
+                  <button type="submit" className="w-full bg-gradient-to-r from-red-600 to-orange-500 text-white py-3 rounded font-bold">Place Order • Cash on Delivery</button>
+                </div>
+              </form>
+            </section>
+          </div>
+        );
+      }
+
+      const root = ReactDOM.createRoot(document.getElementById('root'));
+      root.render(<App />);
+    </script>
+  </body>
+</html>
